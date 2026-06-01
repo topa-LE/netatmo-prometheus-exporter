@@ -1,0 +1,10 @@
+.env
+
+data/*
+!data/.gitkeep
+
+*.log
+*.tmp
+
+dist/
+build/
