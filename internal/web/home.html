@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Netatmo Prometheus Exporter</title>
+<style>
+:root {
+    color-scheme: dark;
+    font-family: system-ui, sans-serif;
+    background: #20242a;
+    color: #e1e6eb;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px 16px; }
+main { max-width: 760px; margin: auto; }
+.panel {
+    background: #282d34;
+    border: 1px solid #41464e;
+    border-radius: 12px;
+    padding: 26px;
+}
+header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #41464e;
+}
+.logo {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #343a44;
+    color: #528bc4;
+}
+h1 { margin: 0; font-size: 23px; }
+h2 { font-size: 18px; margin: 0; }
+h3 { font-size: 15px; margin: 0 0 20px; }
+p { line-height: 1.6; }
+.muted { color: #aab4bf; font-size: 13px; }
+.status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+.status {
+    font-size: 12px;
+    color: #e6a34b;
+    background: #343a44;
+    padding: 7px 12px;
+    border-radius: 6px;
+}
+.status.success { color: #42b58c; }
+.section {
+    background: #343a44;
+    border: 1px solid #41464e;
+    border-radius: 9px;
+    padding: 22px;
+    margin: 22px 0;
+}
+label {
+    display: block;
+    font-size: 13px;
+    color: #aab4bf;
+    margin: 18px 0 8px;
+}
+input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #505761;
+    background: #242930;
+    color: #e1e6eb;
+    font: inherit;
+    font-size: 14px;
+}
+input:focus { outline: 2px solid #528bc4; }
+a { color: #82b5e5; }
+button {
+    width: 100%;
+    background: #356fa8;
+    color: white;
+    padding: 14px;
+    border: 0;
+    border-radius: 7px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+button:hover { background: #427fb9; }
+.error {
+    border-left: 3px solid #e07171;
+    padding: 12px;
+    background: #343a44;
+    color: #ffaaaa;
+}
+.success-text { color: #42b58c; }
+footer {
+    border-top: 1px solid #41464e;
+    margin-top: 24px;
+    padding-top: 16px;
+}
+@media (max-width: 480px) {
+    body { padding: 12px; }
+    .panel { padding: 16px; }
+    h1 { font-size: 18px; }
+    .section { padding: 16px; }
+}
+</style>
+<style>
+body {
+    margin: 0;
+    padding: 28px 20px;
+    background: #20242A;
+    color: #E1E6EB;
+    font-family: system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+}
+.dashboard {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 26px;
+    background: #282D34;
+    border: 1px solid #41464E;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+.dashboard * {
+    box-sizing: border-box;
+}
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.dashboard-logo {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #343A44;
+    color: #528BC4;
+}
+.dashboard-logo svg {
+    width: 36px;
+    height: 36px;
+}
+.dashboard h1 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.3;
+}
+.dashboard h2 {
+    margin: 0;
+    font-size: 19px;
+}
+.dashboard h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+.dashboard-muted {
+    color: #AAB4BF;
+    font-size: 13px;
+}
+.dashboard-divider {
+    border: 0;
+    border-top: 1px solid #41464E;
+    margin: 24px 0;
+}
+.dashboard-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+.dashboard-badge {
+    background: #343A44;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+}
+.dashboard-panel {
+    padding: 20px;
+    background: #343A44;
+    border: 1px solid #41464E;
+    border-radius: 9px;
+}
+.dashboard-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 11px 0;
+    border-bottom: 1px solid #41464E;
+}
+.dashboard-row:last-child {
+    border-bottom: 0;
+}
+.dashboard-row span:last-child {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+.dashboard-ok {
+    color: #42B58C;
+}
+.dashboard-warn {
+    color: #E6A34B;
+}
+.dashboard-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+.dashboard-action {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid #41464E;
+    border-radius: 8px;
+    background: #343A44;
+    color: #E1E6EB;
+    text-decoration: none;
+}
+.dashboard-action:hover {
+    border-color: #528BC4;
+}
+.dashboard-action svg {
+    width: 25px;
+    height: 25px;
+    color: #528BC4;
+    flex-shrink: 0;
+}
+.dashboard-connect {
+    display: block;
+    margin-top: 18px;
+    padding: 13px 18px;
+    border-radius: 7px;
+    background: #326CA5;
+    color: #FFFFFF;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 600;
+}
+.dashboard-connect:hover {
+    background: #397BB9;
+}
+.dashboard a:focus-visible {
+    outline: 2px solid #528BC4;
+    outline-offset: 4px;
+}
+@media (max-width: 560px) {
+    body { padding: 12px; }
+    .dashboard { padding: 18px; }
+    .dashboard h1 { font-size: 19px; }
+    .dashboard-actions { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main class="dashboard">
+<header class="dashboard-header">
+    <div class="dashboard-logo"><svg width="38" height="38" viewBox="0 0 40 40"
+             fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round"
+             aria-hidden="true">
+            <circle cx="13" cy="12" r="6"/>
+            <path d="M13 2v3M3 12h3M20 5l3-3M5 5l3 3"/>
+            <path d="M10 31h20a7 7 0 0 0 0-14
+                     10 10 0 0 0-19 4
+                     5 5 0 0 0-1 10z"/>
+        </svg></div>
+    <div>
+        <h1>Netatmo Prometheus Exporter</h1>
+        <div class="dashboard-muted">topa-LE &middot; Version 1.0.0</div>
+    </div>
+</header>
+<hr class="dashboard-divider">
+<div class="dashboard-heading">
+    <h2>Connection status</h2>
+    {{if .Valid}}
+    <span class="dashboard-badge dashboard-ok">Authorized</span>
+    {{else if .HasRefreshToken}}
+    <span class="dashboard-badge dashboard-warn">Refresh required</span>
+    {{else}}
+    <span class="dashboard-badge dashboard-warn">Not connected</span>
+    {{end}}
+</div>
+<section class="dashboard-panel">
+    {{if .Valid}}
+    <h3 class="dashboard-ok">Netatmo account authorized</h3>
+    {{else}}
+    <h3 class="dashboard-warn">Netatmo authentication status</h3>
+    {{end}}
+    <div class="dashboard-row">
+        <span class="dashboard-muted">Authentication</span>
+        <span>OAuth 2.0</span>
+    </div>
+    <div class="dashboard-row">
+        <span class="dashboard-muted">Access token</span>
+        {{if .Valid}}
+        <span class="dashboard-ok">Valid</span>
+        {{else}}
+        <span class="dashboard-warn">Not currently valid</span>
+        {{end}}
+    </div>
+    <div class="dashboard-row">
+        <span class="dashboard-muted">Refresh token</span>
+        {{if .HasRefreshToken}}
+        <span class="dashboard-ok">Available</span>
+        {{else}}
+        <span class="dashboard-warn">Not available</span>
+        {{end}}
+    </div>
+    <div class="dashboard-row">
+        <span class="dashboard-muted">Token expiry</span>
+        <span>{{.Expiry}}</span>
+    </div>
+    <div class="dashboard-row">
+        <span class="dashboard-muted">Automatic token refresh</span>
+        {{if .HasRefreshToken}}
+        <span class="dashboard-ok">Configured</span>
+        {{else}}
+        <span class="dashboard-warn">Unavailable</span>
+        {{end}}
+    </div>
+    {{if .Unavailable}}
+    <p class="dashboard-warn">
+        Authentication status is temporarily unavailable.
+    </p>
+    {{end}}
+</section>
+<div class="dashboard-actions">
+    <a class="dashboard-action" href="/metrics">
+        <svg viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+            <path d="M3 3v18h18M7 15l4-5 4 3 6-8"/>
+        </svg>
+        <div>
+            <strong>Prometheus metrics</strong>
+            <div class="dashboard-muted">View live measurements</div>
+        </div>
+    </a>
+    <a class="dashboard-action" href="/version">
+        <svg viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round"
+             aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 11v5M12 7h.01"/>
+        </svg>
+        <div>
+            <strong>Version information</strong>
+            <div class="dashboard-muted">Application details</div>
+        </div>
+    </a>
+</div>
+{{if .Valid}}
+<p class="dashboard-muted">
+    OAuth authorization is valid. View metrics to verify API data.
+</p>
+{{else if .HasRefreshToken}}
+<p class="dashboard-muted">
+    A refresh token is available. Reconnect if authentication fails.
+</p>
+{{else}}
+<a class="dashboard-connect" href="/auth/authorize">
+    Connect with Netatmo
+</a>
+{{end}}
+{{if .HasRefreshToken}}
+<a class="dashboard-connect" href="/auth/authorize">
+    Reconnect with Netatmo
+</a>
+{{else if .Valid}}
+<a class="dashboard-connect" href="/auth/authorize">
+    Reconnect with Netatmo
+</a>
+{{end}}
+<hr class="dashboard-divider">
+<div class="dashboard-muted">
+    Authentication credentials are stored locally in protected files.
+    Never share access tokens or refresh tokens.
+</div>
+</main>
+</body>
+</html>

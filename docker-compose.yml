@@ -1,0 +1,24 @@
+services:
+  netatmo-prometheus-exporter:
+    image: topa-le/netatmo-prometheus-exporter:1.0.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: netatmo-prometheus-exporter
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NETATMO_EXPORTER_ADDR: ":9210"
+      NETATMO_EXPORTER_EXTERNAL_URL: "${NETATMO_EXPORTER_EXTERNAL_URL}"
+      NETATMO_EXPORTER_TOKEN_FILE: /var/lib/netatmo-exporter/netatmo-token.json
+      NETATMO_REFRESH_INTERVAL: "${NETATMO_REFRESH_INTERVAL:-8m}"
+      NETATMO_AGE_STALE: "${NETATMO_AGE_STALE:-60m}"
+      NETATMO_LOG_LEVEL: "${NETATMO_LOG_LEVEL:-info}"
+    ports:
+      - "${NETATMO_EXPORTER_PORT:-9210}:9210"
+    volumes:
+      - netatmo_exporter_data:/var/lib/netatmo-exporter
+
+volumes:
+  netatmo_exporter_data:

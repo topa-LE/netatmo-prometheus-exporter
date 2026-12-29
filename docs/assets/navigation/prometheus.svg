@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="279" height="84" viewBox="0 0 279 84">
+<title>Prometheus</title>
+<rect x="1" y="1" width="277" height="82" rx="9" fill="#282D34" stroke="#41464E"/>
+<rect x="13" y="18" width="43" height="43" rx="7" fill="#343A44"/>
+<g transform="translate(22 27) scale(1)" fill="none" stroke="#E6A34B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5 M3 12c0 4 18 4 18 0"/></g>
+<g font-family="Arial, sans-serif">
+<text x="68" y="34" fill="#E1E6EB" font-size="14" font-weight="bold">Prometheus</text>
+<text x="68" y="51" fill="#AAB4BF" font-size="10.5">Scraping and label identity</text>
+</g>
+<path d="m255 35 6 6-6 6" fill="none" stroke="#E6A34B" stroke-width="1.6"/>
+</svg>

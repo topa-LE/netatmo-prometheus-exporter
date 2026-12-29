@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="279" height="84" viewBox="0 0 279 84">
+<title>OAuth Setup</title>
+<rect x="1" y="1" width="277" height="82" rx="9" fill="#282D34" stroke="#41464E"/>
+<rect x="13" y="18" width="43" height="43" rx="7" fill="#343A44"/>
+<g transform="translate(22 27) scale(1)" fill="none" stroke="#B39DDB" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4 M12 15v3"/></g>
+<g font-family="Arial, sans-serif">
+<text x="68" y="34" fill="#E1E6EB" font-size="14" font-weight="bold">OAuth Setup</text>
+<text x="68" y="51" fill="#AAB4BF" font-size="10.5">Authorization and tokens</text>
+</g>
+<path d="m255 35 6 6-6 6" fill="none" stroke="#B39DDB" stroke-width="1.6"/>
+</svg>

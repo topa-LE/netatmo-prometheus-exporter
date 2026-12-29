@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Netatmo Prometheus Exporter | Initial Setup</title>
+<style>
+:root {
+    color-scheme: dark;
+    font-family: system-ui, sans-serif;
+    background: #20242a;
+    color: #e1e6eb;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px 16px; }
+main { max-width: 760px; margin: auto; }
+.panel {
+    background: #282d34;
+    border: 1px solid #41464e;
+    border-radius: 12px;
+    padding: 26px;
+}
+header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #41464e;
+}
+.logo {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #343a44;
+    color: #528bc4;
+}
+h1 { margin: 0; font-size: 23px; }
+h2 { font-size: 18px; margin: 0; }
+h3 { font-size: 15px; margin: 0 0 20px; }
+p { line-height: 1.6; }
+.muted { color: #aab4bf; font-size: 13px; }
+.status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+.status {
+    font-size: 12px;
+    color: #e6a34b;
+    background: #343a44;
+    padding: 7px 12px;
+    border-radius: 6px;
+}
+.status.success { color: #42b58c; }
+.section {
+    background: #343a44;
+    border: 1px solid #41464e;
+    border-radius: 9px;
+    padding: 22px;
+    margin: 22px 0;
+}
+label {
+    display: block;
+    font-size: 13px;
+    color: #aab4bf;
+    margin: 18px 0 8px;
+}
+input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #505761;
+    background: #242930;
+    color: #e1e6eb;
+    font: inherit;
+    font-size: 14px;
+}
+input:focus { outline: 2px solid #528bc4; }
+a { color: #82b5e5; }
+button {
+    width: 100%;
+    background: #356fa8;
+    color: white;
+    padding: 14px;
+    border: 0;
+    border-radius: 7px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+button:hover { background: #427fb9; }
+.error {
+    border-left: 3px solid #e07171;
+    padding: 12px;
+    background: #343a44;
+    color: #ffaaaa;
+}
+.success-text { color: #42b58c; }
+footer {
+    border-top: 1px solid #41464e;
+    margin-top: 24px;
+    padding-top: 16px;
+}
+@media (max-width: 480px) {
+    body { padding: 12px; }
+    .panel { padding: 16px; }
+    h1 { font-size: 18px; }
+    .section { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<main class="panel">
+<header>
+    <div class="logo">
+        <svg width="38" height="38" viewBox="0 0 40 40"
+             fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round"
+             aria-hidden="true">
+            <circle cx="13" cy="12" r="6"/>
+            <path d="M13 2v3M3 12h3M20 5l3-3M5 5l3 3"/>
+            <path d="M10 31h20a7 7 0 0 0 0-14
+                     10 10 0 0 0-19 4
+                     5 5 0 0 0-1 10z"/>
+        </svg>
+    </div>
+    <div>
+        <h1>Netatmo Prometheus Exporter</h1>
+        <span class="muted">topa-LE &middot; Version 1.0.0</span>
+    </div>
+</header>
+
+<div class="status-row">
+    <h2>Initial Setup</h2>
+    {{if .Saved}}
+    <span class="status success">Credentials saved</span>
+    {{else}}
+    <span class="status">Not connected</span>
+    {{end}}
+</div>
+
+{{if .Error}}
+<p class="error" role="alert">{{.Error}}</p>
+{{end}}
+
+{{if .Saved}}
+<div class="section">
+    <h3 class="success-text">Application credentials saved</h3>
+    <p>Your application credentials have been stored locally.</p>
+    <p>The next stage is Netatmo account authorization.</p>
+<a href="/auth/authorize"
+   style="display:block;margin:20px 0 8px;padding:13px 18px;
+          border-radius:7px;background:#326CA5;color:#FFFFFF;
+          text-align:center;text-decoration:none;font-weight:600;">
+    Connect with Netatmo
+</a>
+
+    <p class="muted">No account authorization has been performed yet.</p>
+</div>
+{{else}}
+<p class="muted">
+    Configure your Netatmo application to begin account authorization.
+</p>
+
+<form method="post" action="/setup" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <section class="section">
+        <h3>Application credentials</h3>
+
+        <label for="client_id">Client ID</label>
+        <input id="client_id" name="client_id" type="text"
+               placeholder="Enter your Netatmo Client ID"
+               maxlength="4096" required>
+
+        <label for="client_secret">Client Secret</label>
+        <input id="client_secret" name="client_secret"
+               type="password" autocomplete="new-password"
+               placeholder="Enter your Netatmo Client Secret"
+               maxlength="4096" required>
+
+        <label for="callback">OAuth Redirect URI</label>
+        <input id="callback" value="{{.CallbackURL}}" readonly>
+
+        <p class="muted">
+            Register this exact callback URL in your Netatmo
+            developer application.
+        </p>
+
+        <a href="https://dev.netatmo.com/apps/"
+           target="_blank" rel="noopener noreferrer">
+            Open Netatmo Developer Portal
+        </a>
+    </section>
+
+    <button type="submit">Save application credentials</button>
+</form>
+{{end}}
+
+<footer class="muted">
+    Credentials are stored locally in a protected file.
+    Never enter your Netatmo account password here.
+</footer>
+</main>
+</body>
+</html>
